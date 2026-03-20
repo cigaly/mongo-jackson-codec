@@ -16,18 +16,23 @@
 
 package fr.javatic.mongo.jacksonCodec;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.undercouch.bson4jackson.BsonFactory;
 import de.undercouch.bson4jackson.BsonParser;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class ObjectMapperFactory {
     private ObjectMapperFactory() {
     }
 
     public static ObjectMapper createObjectMapper() {
+        return createObjectMapperBuilder().build();
+    }
+
+    public static JsonMapper.Builder createObjectMapperBuilder() {
         BsonFactory bsonFactory = new BsonFactory();
         bsonFactory.enable(BsonParser.Feature.HONOR_DOCUMENT_LENGTH);
 
-        return new ObjectMapper(bsonFactory);
+        return JsonMapper.builder(bsonFactory);
     }
 }

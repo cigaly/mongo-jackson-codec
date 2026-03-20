@@ -16,16 +16,16 @@
 
 package fr.javatic.mongo.jacksonCodec.javaTime.serializers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import de.undercouch.bson4jackson.BsonGenerator;
-import de.undercouch.bson4jackson.serializers.BsonSerializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
 import java.util.Date;
 import java.util.function.ToLongFunction;
 
-public abstract class InstantSerializerBase<T> extends BsonSerializer<T> {
+public abstract class InstantSerializerBase<T> extends ValueSerializer<T> {
     private final ToLongFunction<T> getEpochMillis;
 
     protected InstantSerializerBase(Class<T> supportedType, ToLongFunction<T> getEpochMillis) {
@@ -33,12 +33,14 @@ public abstract class InstantSerializerBase<T> extends BsonSerializer<T> {
     }
 
     @Override
-    public void serialize(T o, BsonGenerator bsonGenerator, SerializerProvider serializerProvider) throws
-        IOException, JsonProcessingException {
-        if (o == null) {
-            serializerProvider.defaultSerializeNull(bsonGenerator);
+    public void serialize(T t, JsonGenerator jsonGenerator, SerializationContext ctxt) throws JacksonException {
+        if (!(jsonGenerator instanceof BsonGenerator bsonGenerator)) {
+            throw new NotBsonGeneratorException();
+        }
+        if (t == null) {
+            ctxt.getDefaultNullValueSerializer().serialize(t, bsonGenerator, ctxt);
         } else {
-            bsonGenerator.writeDateTime(new Date(this.getEpochMillis.applyAsLong(o)));
+            bsonGenerator.writeDateTime(new Date(this.getEpochMillis.applyAsLong(t)));
         }
     }
 }

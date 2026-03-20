@@ -17,31 +17,27 @@
 package fr.javatic.mongo.jacksonCodec.objectId;
 
 
-import com.fasterxml.jackson.core.JsonGenerationException;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import de.undercouch.bson4jackson.BsonGenerator;
-import de.undercouch.bson4jackson.serializers.BsonSerializer;
 import de.undercouch.bson4jackson.types.ObjectId;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
-
-public class IdSerializer extends JsonSerializer<String> {
+public class IdSerializer extends ValueSerializer<String> {
     @Override
-    public void serialize(String t, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException, JsonProcessingException {
-        if (!(jsonGenerator instanceof BsonGenerator)) {
+    public void serialize(String t, JsonGenerator jsonGenerator, SerializationContext ctxt) throws JacksonException {
+        if (!(jsonGenerator instanceof BsonGenerator bsonGenerator)) {
             jsonGenerator.writeString(t);
             return;
         }
-        serialize(t, (BsonGenerator) jsonGenerator, serializerProvider);
+        serialize(t, bsonGenerator, ctxt);
     }
 
-    public void serialize(String s, BsonGenerator bsonGenerator, SerializerProvider serializerProvider) throws
-        IOException, JsonProcessingException {
+    public void serialize(String s, BsonGenerator bsonGenerator, SerializationContext ctxt) throws
+        JacksonException {
         if (s == null) {
-            serializerProvider.defaultSerializeNull(bsonGenerator);
+            ctxt.getDefaultNullValueSerializer().serialize(s, bsonGenerator, ctxt);
             return;
         }
 
@@ -56,14 +52,15 @@ public class IdSerializer extends JsonSerializer<String> {
         int[] parsed = parse(s);
 
         int time = (parsed[0] << 24) + (parsed[1] << 16) + (parsed[2] << 8) + parsed[3];
-        int machine = (parsed[4] << 24) + (parsed[5] << 16) + (parsed[6] << 8) + parsed[7];
-        int inc = (parsed[8] << 24) + (parsed[9] << 16) + (parsed[10] << 8) + parsed[11];
+        int randomValue1 = (parsed[4] << 24) + (parsed[5] << 16) + (parsed[6] << 8) + parsed[7];
+        short randomValue2 = (short) ((parsed[8] << 8) + parsed[9]);
+        int inc = (parsed[10] << 24) + (parsed[11] << 16) + (parsed[12] << 8) + parsed[13];
 
-        return new ObjectId(time, machine, inc);
+        return new ObjectId(time, inc, randomValue1, randomValue2);
     }
 
     private static int[] parse(String s) {
-        int[] b = new int[12];
+        int[] b = new int[14];
         for (int i = 0; i < b.length; i++) {
             b[i] = Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
         }

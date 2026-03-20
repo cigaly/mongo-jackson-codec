@@ -16,10 +16,10 @@
 
 package fr.javatic.mongo.jacksonCodec.javaTime;
 
-import com.fasterxml.jackson.core.Version;
-import com.fasterxml.jackson.databind.Module;
-import com.fasterxml.jackson.databind.module.SimpleDeserializers;
-import com.fasterxml.jackson.databind.module.SimpleSerializers;
+import tools.jackson.core.Version;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.module.SimpleDeserializers;
+import tools.jackson.databind.module.SimpleSerializers;
 import fr.javatic.mongo.jacksonCodec.javaTime.deserializers.InstantDeserializer;
 import fr.javatic.mongo.jacksonCodec.javaTime.deserializers.OffsetDateTimeDeserializer;
 import fr.javatic.mongo.jacksonCodec.javaTime.deserializers.ZonedDateTimeDeserializer;
@@ -31,7 +31,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
-public class JavaTimeBsonModule extends Module {
+public class JavaTimeBsonModule extends JacksonModule {
     @Override
     public String getModuleName() {
         return "JavaTimeBsonModule";

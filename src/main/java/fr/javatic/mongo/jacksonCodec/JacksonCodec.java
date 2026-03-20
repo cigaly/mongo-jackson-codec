@@ -16,7 +16,6 @@
 
 package fr.javatic.mongo.jacksonCodec;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
 import org.bson.RawBsonDocument;
@@ -24,9 +23,7 @@ import org.bson.codecs.Codec;
 import org.bson.codecs.DecoderContext;
 import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import tools.jackson.databind.ObjectMapper;
 
 class JacksonCodec<T> implements Codec<T> {
     private final ObjectMapper bsonObjectMapper;
@@ -43,22 +40,14 @@ class JacksonCodec<T> implements Codec<T> {
 
     @Override
     public T decode(BsonReader reader, DecoderContext decoderContext) {
-        try {
-            RawBsonDocument document = rawBsonDocumentCodec.decode(reader, decoderContext);
-            return bsonObjectMapper.readValue(document.getByteBuffer().array(), type);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        RawBsonDocument document = rawBsonDocumentCodec.decode(reader, decoderContext);
+        return bsonObjectMapper.readValue(document.getByteBuffer().array(), type);
     }
 
     @Override
     public void encode(BsonWriter writer, Object value, EncoderContext encoderContext) {
-        try {
-            byte[] data = bsonObjectMapper.writeValueAsBytes(value);
-            rawBsonDocumentCodec.encode(writer, new RawBsonDocument(data), encoderContext);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        byte[] data = bsonObjectMapper.writeValueAsBytes(value);
+        rawBsonDocumentCodec.encode(writer, new RawBsonDocument(data), encoderContext);
     }
 
     @Override

@@ -16,54 +16,53 @@
 
 package fr.javatic.mongo.jacksonCodec.objectId;
 
-import com.fasterxml.jackson.core.JsonGenerationException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
 import de.undercouch.bson4jackson.BsonConstants;
 import de.undercouch.bson4jackson.BsonParser;
-import de.undercouch.bson4jackson.deserializers.BsonDeserializer;
 import de.undercouch.bson4jackson.types.ObjectId;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ValueDeserializer;
 
-import java.io.IOException;
-
-public class IdDeserializer extends JsonDeserializer<String> {
+public class IdDeserializer extends ValueDeserializer<String> {
     @Override
     public String deserialize(JsonParser jsonParser, DeserializationContext ctxt)
-            throws IOException, JsonProcessingException {
-        if (!(jsonParser instanceof BsonParser)) {
+            throws JacksonException {
+        if (!(jsonParser instanceof BsonParser bsonParser)) {
             return jsonParser.getValueAsString();
         }
-        return deserialize((BsonParser)jsonParser, ctxt);
+        return deserialize(bsonParser, ctxt);
     }
 
-    public String deserialize(BsonParser bsonParser, DeserializationContext ctxt) throws IOException,
-        JsonProcessingException {
-        if (bsonParser.getCurrentToken() != JsonToken.VALUE_EMBEDDED_OBJECT ||
+    public String deserialize(BsonParser bsonParser, DeserializationContext ctxt) throws JacksonException {
+        if (bsonParser.currentToken() != JsonToken.VALUE_EMBEDDED_OBJECT ||
             bsonParser.getCurrentBsonType() != BsonConstants.TYPE_OBJECTID) {
-            throw ctxt.mappingException(ObjectId.class);
+            throw ctxt.wrongTokenException(bsonParser, ObjectId.class, bsonParser.currentToken(), null);
         }
 
         ObjectId parsedObjectId = (ObjectId) bsonParser.getEmbeddedObject();
-        int timestamp = parsedObjectId.getTime();
-        int machineAndProcessIdentifier = parsedObjectId.getMachine();
-        int counter = parsedObjectId.getInc();
+        int timestamp = parsedObjectId.getTimestamp();
+        int randomValue1 = parsedObjectId.getRandomValue1();
+        short randomValue2 = parsedObjectId.getRandomValue2();
+        int counter = parsedObjectId.getCounter();
 
-        byte[] bytes = new byte[12];
+        byte[] bytes = new byte[14];
         bytes[0] = int3(timestamp);
         bytes[1] = int2(timestamp);
         bytes[2] = int1(timestamp);
         bytes[3] = int0(timestamp);
-        bytes[4] = int3(machineAndProcessIdentifier);
-        bytes[5] = int2(machineAndProcessIdentifier);
-        bytes[6] = int1(machineAndProcessIdentifier);
-        bytes[7] = int0(machineAndProcessIdentifier);
-        bytes[8] = int3(counter);
-        bytes[9] = int2(counter);
-        bytes[10] = int1(counter);
-        bytes[11] = int0(counter);
+        bytes[4] = int3(randomValue1);
+        bytes[5] = int2(randomValue1);
+        bytes[6] = int1(randomValue1);
+        bytes[7] = int0(randomValue1);
+        bytes[8] = int1(randomValue2);
+        bytes[9] = int0(randomValue2);
+        bytes[10] = int3(counter);
+        bytes[11] = int2(counter);
+        bytes[12] = int1(counter);
+        bytes[13] = int0(counter);
 
         StringBuilder buf = new StringBuilder(24);
 

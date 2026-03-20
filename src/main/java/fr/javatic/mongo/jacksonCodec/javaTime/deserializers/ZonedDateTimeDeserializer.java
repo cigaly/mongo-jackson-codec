@@ -16,26 +16,28 @@
 
 package fr.javatic.mongo.jacksonCodec.javaTime.deserializers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
 import de.undercouch.bson4jackson.BsonConstants;
 import de.undercouch.bson4jackson.BsonParser;
-import de.undercouch.bson4jackson.deserializers.BsonDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Date;
 
-public class ZonedDateTimeDeserializer extends BsonDeserializer<ZonedDateTime> {
+public class ZonedDateTimeDeserializer extends ValueDeserializer<ZonedDateTime> {
     @Override
-    public ZonedDateTime deserialize(BsonParser bsonParser, DeserializationContext ctxt) throws IOException,
-        JsonProcessingException {
-        if (bsonParser.getCurrentToken() != JsonToken.VALUE_EMBEDDED_OBJECT ||
+    public ZonedDateTime deserialize(JsonParser jsonParser, DeserializationContext ctxt) throws JacksonException {
+        if (!(jsonParser instanceof BsonParser bsonParser)) {
+            throw new NotBsonParserException();
+        }
+        if (bsonParser.currentToken() != JsonToken.VALUE_EMBEDDED_OBJECT ||
             bsonParser.getCurrentBsonType() != BsonConstants.TYPE_DATETIME) {
-            throw ctxt.mappingException(Date.class);
+            throw ctxt.wrongTokenException(bsonParser, Date.class, bsonParser.currentToken(), null);
         }
 
         Object obj = bsonParser.getEmbeddedObject();

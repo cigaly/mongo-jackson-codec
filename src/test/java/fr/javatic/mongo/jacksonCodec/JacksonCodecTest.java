@@ -25,13 +25,15 @@ import org.bson.codecs.configuration.CodecRegistries;
 import org.junit.Test;
 
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 
 import static org.junit.Assert.assertEquals;
 
 public class JacksonCodecTest {
 
     private final JacksonCodec<BlogPost> codec = new JacksonCodec<>(
-            ObjectMapperFactory.createObjectMapper().registerModule(new JavaTimeBsonModule()),
+            ObjectMapperFactory.createObjectMapperBuilder()
+                    .addModule(new JavaTimeBsonModule()).build(),
             CodecRegistries.fromProviders(new BsonValueCodecProvider()),
             BlogPost.class);
 
@@ -75,7 +77,8 @@ public class JacksonCodecTest {
         expectedBlogPost.setOffsetDateTime(testOffsetDateTime);
 
         assertEquals(expectedBlogPost, blogPost);
-        assertEquals(testOffsetDateTime.toInstant(), blogPost.getOffsetDateTime().toInstant());
+        assertEquals(testOffsetDateTime.toInstant().truncatedTo(ChronoUnit.MILLIS),
+                blogPost.getOffsetDateTime().toInstant());
     }
 
 

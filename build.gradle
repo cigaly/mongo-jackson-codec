@@ -15,51 +15,36 @@
  */
 
 plugins {
-    id "com.jfrog.bintray" version "1.1"
+    id 'java'
+    id 'maven-publish'
 }
 
-apply plugin: 'java'
-apply plugin: 'maven-publish'
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
-
-def mongoVersion = '3.2.2'
-def bson4jacksonVersion = '2.7.0'
+def mongoVersion = '5.6.4'
+def bson4jacksonVersion = '3.1.0'
+def jacksonVersion = '3.1.0'
 
 group = 'fr.javatic.mongo'
-version = "${mongoVersion}__0.5"
+version = "${mongoVersion}_0.0"
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    compile "org.mongodb:mongodb-driver-core:${mongoVersion}"
-    compile "de.undercouch:bson4jackson:${bson4jacksonVersion}"
+    implementation "org.mongodb:mongodb-driver-core:${mongoVersion}"
+    implementation "de.undercouch:bson4jackson:${bson4jacksonVersion}"
 
-    testCompile "junit:junit:4.12"
-}
+    implementation "tools.jackson.core:jackson-databind:${jacksonVersion}"
 
-//tasks.withType(Javadoc) {
-//    options.links('http://docs.oracle.com/javase/8/docs/api/')
-//}
-//
-//task javadocJar(type: Jar, dependsOn: Javadoc) {
-//    classifier = 'javadoc'
-//    from 'build/docs/javadoc'
-//}
-
-task sourcesJar(type: Jar) {
-    from sourceSets.main.allSource
-    classifier = 'sources'
+    testImplementation 'junit:junit:4.13.1'
 }
 
 def projectInfo = [
         description: 'Mongo Codec Using Jackson as serializer',
         url        : 'https://github.com/ylemoigne/mongo-jackson-codec',
         issues     : 'https://github.com/ylemoigne/mongo-jackson-codec/issues',
-        tags       : ['java8', 'mongodb', 'rxjava'],
+        tags       : ['java17', 'mongodb', 'rxjava'],
         scm        : [
                 url     : "git@github.com:ylemoigne/mongo-jackson-codec.git",
                 mavenUrl: "scm:git:git@github.com:ylemoigne/mongo-jackson-codec.git",
@@ -71,12 +56,15 @@ def projectInfo = [
         ]
 ]
 
+java {
+    withJavadocJar()
+    withSourcesJar()
+}
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-            Artifact sourcesJar
-            Artifact javadocJar
 
             pom.withXml {
                 asNode().children().last() + {
@@ -108,29 +96,6 @@ publishing {
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-
-bintray {
-    user = bintrayUser
-    key = bintrayKey
-    publications = ['mavenJava']
-    pkg {
-        repo = 'maven'
-        name = project.name
-        desc = projectInfo.description
-        websiteUrl = projectInfo.url
-        issueTrackerUrl = projectInfo.issues
-        vcsUrl = projectInfo.scm.url
-        licenses = [projectInfo.license.shortName]
-        labels = projectInfo.tags
-        version {
-            gpg {
-                sign = true
-                passphrase = gpgPassphrase
             }
         }
     }
